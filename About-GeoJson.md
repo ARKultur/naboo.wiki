@@ -44,4 +44,4 @@ GeoJSON is an open standard format designed for representing simple geographical
            }
         }
         ``` 
-          the `centerline` field is not a GeoJson field but it is allowed inside a GeoJson object
+        the `centerline` field is not a GeoJson field but it is allowed inside a GeoJson object
