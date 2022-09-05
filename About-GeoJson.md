@@ -10,7 +10,7 @@ GeoJSON is an open standard format designed for representing simple geographical
         ```json
         "type": "FeatureCollection"
         ```
-- **must** contain a GeoJson object field see ["GeoJSON Object"](https://github.com/ARKultur/naboo/wiki/About-GeoJson/_edit#geojson-object)
+- **must** contain a GeoJson object field see ["GeoJSON Object"](https://github.com/ARKultur/naboo/wiki/About-GeoJson#geojson-object)
 
 
 - **may** contain a `bbox` field, The value of the bbox field **must** be an array of length 2*n where n is the number of dimensions represented in the contained geometries, with all axes of the most southwesterly point followed by all axes of the more northeasterly point.  The axes order of a bbox follows the axes order of geometries. The `bbox` field values define shapes with edges that follow lines of constant longitude, latitude, and elevation.
