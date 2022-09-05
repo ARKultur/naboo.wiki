@@ -10,7 +10,7 @@ GeoJSON is an open standard format designed for representing simple geographical
         ```json
         "type": "FeatureCollection"
         ```
-- **must** contain a GeoJson object field see "GeoJSON Object"
+- **must** contain a GeoJson object field see ["GeoJSON Object"](https://github.com/ARKultur/naboo/wiki/About-GeoJson/_edit#geojson-object)
 
 
 - **may** contain a `bbox` field, The value of the bbox field **must** be an array of length 2*n where n is the number of dimensions represented in the contained geometries, with all axes of the most southwesterly point followed by all axes of the more northeasterly point.  The axes order of a bbox follows the axes order of geometries. The `bbox` field values define shapes with edges that follow lines of constant longitude, latitude, and elevation.
@@ -99,3 +99,183 @@ GeoJSON is an open standard format designed for representing simple geographical
         the `centerline` field is not a GeoJson field but it is allowed inside a GeoJson object
 
 ## GeoJSON Object
+
+A GeoJSON object represents a Geometry, Feature, or collection of Features. The following rules applies to it:
+
+- A GeoJSON object is a JSON object.
+
+- A GeoJSON object has a member with the name "type".  The value of the member **MUST** be one of the GeoJSON types.
+
+- A GeoJSON object **MAY** have a "bbox" member, the value of which **MUST** be a bounding box array
+
+- A GeoJSON object **MAY** have other members
+
+### Geometry Object
+
+   A Geometry object represents points, curves, and surfaces in coordinate space.  Every Geometry object is a GeoJSON object no matter where it occurs in a GeoJSON text.
+
+- The value of a Geometry object's "type" member **MUST** be one of the seven geometry types
+
+- A GeoJSON Geometry object of any type other than "GeometryCollection" has a member with the name "coordinates". The value of the "coordinates" member is an array.  The structure of the elements in this array is determined by the type of geometry. GeoJSON processors **MAY** interpret Geometry objects with empty "coordinates" arrays as null objects.
+
+- A position is the fundamental geometry construct.  The "coordinates" member of a Geometry object is composed of either:
+  * one position in the case of a Point geometry
+  * an array of positions in the case of a LineString or MultiPoint geometry 
+  * an array of LineString or linear ring coordinates in the case of a Polygon or MultiLineString geometry
+  * an array of Polygon coordinates in the case of a MultiPolygon geometry
+- A position is an array of numbers. There **MUST** be two or more elements. The first two elements are longitude and latitude, or easting and northing, precisely in that order and using decimal numbers. Altitude or elevation **MAY** be included as an optional third element.
+
+- Implementations **SHOULD NOT** extend positions beyond three elements because the semantics of extra elements are unspecified and ambiguous. Some implementations have used a fourth element to carry a linear referencing measure (sometimes denoted as "M") or a numerical timestamp, but in most situations a parser will not be able to properly interpret these values. The interpretation and meaning of additional elements is beyond the scope of this specification, and additional elements **MAY** be ignored by parsers.
+
+- A line between two positions is a straight Cartesian line, the shortest line between those two points in the coordinate reference system
+
+#### Geometry examples
+
+- For type "Point", coordinates are in x, y order (easting, northing for projected coordinates, longitude, and latitude for geographic coordinates), the "coordinates" member is a single position:
+  ```json
+  {
+      "type": "Point",
+      "coordinates": [100.0, 0.0]
+  }
+  ```
+
+- For type "MultiPoint", the "coordinates" member is an array of positions:
+  ```json
+  {
+      "type": "MultiPoint",
+      "coordinates": [
+          [100.0, 0.0],
+          [101.0, 1.0]
+      ]
+  }
+  ```
+- For type "LineString", the "coordinates" member is an array of two or more positions:
+  ```json
+  {
+         "type": "LineString",
+         "coordinates": [
+             [100.0, 0.0],
+             [101.0, 1.0]
+         ]
+  }
+  ```
+- For type "MultiLineString", the "coordinates" member is an array of LineString coordinate arrays:
+  ```json
+  {
+         "type": "MultiLineString",
+         "coordinates": [
+             [
+                 [100.0, 0.0],
+                 [101.0, 1.0]
+             ],
+             [
+                 [102.0, 2.0],
+                 [103.0, 3.0]
+             ]
+         ]
+  }
+  ```
+- For type "Polygon", the "coordinates" member **MUST** be an array of linear ring coordinate arrays:
+  - For Polygons with more than one of these rings, the first **MUST** be
+      the exterior ring, and any others **MUST** be interior rings.  The
+      exterior ring bounds the surface, and the interior rings (if
+      present) bound holes within the surface.
+  - A linear ring is a closed LineString with four or more positions.
+
+  - The first and last positions are equivalent, and they **MUST** contain
+      identical values; their representation **SHOULD** also be identical.
+  - A linear ring is the boundary of a surface or the boundary of a
+      hole in a surface.
+  - A linear ring **MUST** follow the right-hand rule with respect to the
+      area it bounds, i.e., exterior rings are counterclockwise, and
+      holes are clockwise.
+  - No holes:
+    ```json
+    {
+         "type": "Polygon",
+         "coordinates": [
+             [
+                 [100.0, 0.0],
+                 [101.0, 0.0],
+                 [101.0, 1.0],
+                 [100.0, 1.0],
+                 [100.0, 0.0]
+             ]
+         ]
+    }
+    ```
+  - With holes:
+    ```json
+    {
+         "type": "Polygon",
+         "coordinates": [
+             [
+                 [100.0, 0.0],
+                 [101.0, 0.0],
+                 [101.0, 1.0],
+                 [100.0, 1.0],
+                 [100.0, 0.0]
+             ],
+             [
+                 [100.8, 0.8],
+                 [100.8, 0.2],
+                 [100.2, 0.2],
+                 [100.2, 0.8],
+                 [100.8, 0.8]
+             ]
+         ]
+    }
+    ```
+- For type "MultiPolygon", the "coordinates" member is an array of
+   Polygon coordinate arrays:
+  ```json
+  {
+         "type": "MultiPolygon",
+         "coordinates": [
+             [
+                 [
+                     [102.0, 2.0],
+                     [103.0, 2.0],
+                     [103.0, 3.0],
+                     [102.0, 3.0],
+                     [102.0, 2.0]
+                 ]
+             ],
+             [
+                 [
+                     [100.0, 0.0],
+                     [101.0, 0.0],
+                     [101.0, 1.0],
+                     [100.0, 1.0],
+                     [100.0, 0.0]
+                 ],
+                 [
+                     [100.2, 0.2],
+                     [100.2, 0.8],
+                     [100.8, 0.8],
+                     [100.8, 0.2],
+                     [100.2, 0.2]
+                 ]
+             ]
+         ]
+  }
+  ```
+- A GeometryCollection has a member with the name "geometries". The value of "geometries" is an array.
+  - Each element of this array is a
+   GeoJSON Geometry object.
+  - It is possible for this array to be empty.
+  ```json
+  {
+         "type": "GeometryCollection",
+         "geometries": [{
+             "type": "Point",
+             "coordinates": [100.0, 0.0]
+         }, {
+             "type": "LineString",
+             "coordinates": [
+                 [101.0, 0.0],
+                 [102.0, 1.0]
+             ]
+         }]
+  }
+  ```
